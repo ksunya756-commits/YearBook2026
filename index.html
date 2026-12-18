@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YearBook — twelve months of memories</title>
+<style>
+:root{color-scheme:light;--ink:#57483d;--paper:#f7f2e9;--line:#d5c7b5}*{box-sizing:border-box}body{margin:0;background:#e6ded2;color:var(--ink);font-family:Georgia,'Times New Roman',serif}nav{display:flex;justify-content:space-between;align-items:center;padding:12px 3vw;font:12px/1.5 system-ui;color:#756654}button{font:inherit;color:inherit;background:transparent;border:1px solid #bcae9c;padding:8px 14px;border-radius:20px;cursor:pointer}button:hover{background:#fff8}main{width:min(1900px,97vw);margin:0 auto 28px;padding:2.5% 3%;background:var(--paper);box-shadow:0 12px 50px #4e3b231c}.head{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}h1{font-size:clamp(34px,4.3vw,82px);font-weight:400;line-height:.9;letter-spacing:.07em;margin:0}.tag{font:10px/1.8 system-ui;letter-spacing:.24em;text-transform:uppercase;text-align:right}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 26px}.month{min-width:0}h2{display:flex;align-items:center;gap:12px;font-size:clamp(17px,1.9vw,36px);font-weight:400;line-height:1;margin:0 0 12px}h2 small{font:10px system-ui;color:#9e8d77;letter-spacing:.06em}h2:after{content:'';height:1px;background:var(--line);flex:1}.photos{display:flex;gap:6px;height:clamp(160px,17vw,326px)}.photos button{flex:1;min-width:0;border:0;border-radius:0;padding:0;overflow:hidden;background:#e9e3da;position:relative}.photos button:focus-visible{outline:3px solid #95815f;outline-offset:2px}.photos img{width:100%;height:100%;object-fit:contain;display:block;filter:var(--grade);transition:filter .25s,transform .4s}.photos button:hover img{transform:scale(1.025);filter:var(--grade) brightness(1.03)}.month[data-count="3"] .photos{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:1fr 1fr}.month[data-count="3"] .photos button:last-child{grid-column:2;grid-row:1/3}.month[data-name="January"] .photos button:first-child{flex:1.75}.foot{border-top:1px solid var(--line);margin-top:24px;padding-top:13px;font:9px system-ui;letter-spacing:.2em;display:flex;justify-content:space-between;color:#8e7c65}.viewer{position:fixed;inset:0;background:#171410f5;z-index:10;display:none;align-items:center;justify-content:center;flex-direction:column;padding:64px 65px;color:#f7f2e9}.viewer.open{display:flex}.viewer img{max-width:100%;max-height:calc(100vh - 145px);object-fit:contain;filter:var(--grade)}.viewer p{font:16px Georgia;letter-spacing:.07em}.close{position:absolute;right:22px;top:17px;font:28px system-ui;border:0}.prev,.next{position:absolute;top:48%;font:32px Georgia;border:0}.prev{left:10px}.next{right:10px}.viewer button:hover{background:#fff2}.large main{width:1900px}.large .photos{height:326px}.large h2{font-size:36px}@media(max-width:700px){nav{font-size:10px}.tag{font-size:7px}.grid{gap:16px 10px}.photos{height:145px;gap:3px}main{padding:20px 14px}.head{margin-bottom:20px}h2{gap:5px;font-size:15px}h2 small{font-size:7px}.foot{font-size:7px}.viewer{padding:60px 40px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Camera movement uses independent properties to coexist with hover tilt. */
+.month{animation:month-arrive .85s both cubic-bezier(.2,.65,.3,1);animation-delay:var(--arrival,0s)}
+.photos img.living{animation:photo-breathe var(--duration,8s) ease-in-out infinite alternate;animation-delay:var(--phase,0s);transform-origin:center}
+.photos button{transition:box-shadow .45s,background .45s}
+.photos button:hover,.photos button:focus-visible{box-shadow:0 4px 16px #57483d24}
+.photos button:hover img.living{transform:perspective(700px) rotateY(-4deg) rotateZ(-.7deg);filter:var(--grade) brightness(1.05)}
+body.motion-paused .photos img,body.motion-suspended .photos img,body:has(.viewer.open) .photos img{animation-play-state:paused}
+.viewer.open{animation:viewer-arrive .3s ease-out}
+#motion{min-width:145px}#motion:disabled{cursor:default;opacity:.65}
+@keyframes month-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes photo-breathe{from{scale:1.025;translate:var(--pan-start,-1.2%) -.6%}to{scale:1.15;translate:var(--pan-end,1.2%) 1%}}
+@keyframes viewer-arrive{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body:not(.motion-override) *,body:not(.motion-override) *::before,body:not(.motion-override) *::after{animation:none!important;transition:none!important}body:not(.motion-override) .photos button:hover img{transform:none}}
+@media(max-width:700px){nav{gap:10px;align-items:flex-start}nav>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}#motion{min-width:0}}
+</style>
+<nav><span>Нажмите на фото, чтобы рассмотреть его</span><div><button id="motion" aria-pressed="true">Пауза анимации</button> <button id="zoom">Крупнее</button> <button id="full">Во весь экран</button></div></nav>
+<main><header class="head"><h1>YEARBOOK</h1><div class="tag">twelve months<br>of memories</div></header><section class="grid" id="months"></section><footer class="foot"><span>JANUARY — DECEMBER</span><span>12 MONTHS · 21 MEMORIES</span></footer></main>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Просмотр фотографии"><button class="close" aria-label="Закрыть">×</button><button class="prev" aria-label="Предыдущее фото">‹</button><img id="largePhoto" alt=""><button class="next" aria-label="Следующее фото">›</button><p id="caption"></p></div>
+<script id="photo-data" type="application/json">[
+  {
+    "photos": [
+      "./photos/January/5274207066715267365.jpg",
+      "./photos/January/Capricorn Zodiac Titan with Radiant Scales - Mythic Capricorn Sea-Goat wallpaper by Zodiac Power Aesthetic - Download on ZEDGE™ _ bdd5.jpg"
+    ],
+    "name": "January"
+  },
+  {
+    "photos": [
+      "./photos/February/5274207066715267376.jpg",
+      "./photos/February/5274207066715267377.jpg"
+    ],
+    "name": "February"
+  },
+  {
+    "photos": [
+      "./photos/March/5274207066715267362.jpg",
+      "./photos/March/5274207066715267375.jpg"
+    ],
+    "name": "March"
+  },
+  {
+    "photos": [
+      "./photos/April/5274207066715267373.jpg",
+      "./photos/April/5274207066715267374.jpg"
+    ],
+    "name": "April"
+  },
+  {
+    "photos": [
+      "./photos/May/5274207066715267372.jpg"
+    ],
+    "name": "May"
+  },
+  {
+    "photos": [
+      "./photos/June/5274207066715267371.jpg"
+    ],
+    "name": "June"
+  },
+  {
+    "photos": [
+      "./photos/July/5274207066715267398.jpg"
+    ],
+    "name": "July"
+  },
+  {
+    "photos": [
+      "./photos/August/5274207066715267369.jpg"
+    ],
+    "name": "August"
+  },
+  {
+    "photos": [
+      "./photos/September/5274207066715267363.jpg"
+    ],
+    "name": "September"
+  },
+  {
+    "photos": [
+      "./photos/October/5274207066715267359 (1).jpg",
+      "./photos/October/5274207066715267368.jpg",
+      "./photos/October/5274207066715267400.jpg"
+    ],
+    "name": "October"
+  },
+  {
+    "photos": [
+      "./photos/November/5274207066715267367.jpg",
+      "./photos/November/Happy Birthday Mom.jpg"
+    ],
+    "name": "November"
+  },
+  {
+    "photos": [
+      "./photos/December/5274207066715267359.jpg",
+      "./photos/December/5274207066715267360.jpg",
+      "./photos/December/5274207066715267364.jpg"
+    ],
+    "name": "December"
+  }
+]</script>
+<script>
+const data=JSON.parse(document.querySelector('#photo-data').textContent);let flat=[],active=0,lastFocus;
+const grades={January:'saturate(.90) brightness(1.03)',February:'saturate(.80) brightness(1.10) contrast(.96)',March:'saturate(.88) brightness(1.06)',April:'saturate(.86) brightness(1.06)',May:'saturate(.82) brightness(1.04)',June:'saturate(.88) brightness(1.09)',July:'saturate(.78) brightness(1.01)',August:'saturate(.85) brightness(1.06)',September:'saturate(.65) brightness(1.05) hue-rotate(4deg)',October:'saturate(.84) brightness(1.03)',November:'saturate(.85) brightness(1.04)',December:'saturate(.78) brightness(1.04)'};
+data.forEach((m,n)=>{let card=document.createElement('article');card.className='month';card.dataset.name=m.name;card.dataset.count=m.photos.length;let h=document.createElement('h2');let num=document.createElement('small');num.textContent=String(n+1).padStart(2,'0');h.append(num,document.createTextNode(m.name));let group=document.createElement('div');group.className='photos';m.photos.forEach((src,i)=>{let index=flat.length;let grade=src.includes('5274207066715267359')||src.includes('Capricorn')||src.includes('Happy Birthday')?'none':grades[m.name];flat.push({src,month:m.name,grade});let b=document.createElement('button');b.setAttribute('aria-label',`${m.name}, фото ${i+1}`);let im=document.createElement('img');im.src=src.split('/').map(p=>encodeURIComponent(p)).join('/');im.alt=`${m.name} — ${i+1}`;im.style.setProperty('--grade',grade);im.decoding='async';b.append(im);b.onclick=()=>open(index);group.append(b)});card.append(h,group);document.querySelector('#months').append(card)});
+const viewer=document.querySelector('#viewer');function show(){const p=flat[active],img=document.querySelector('#largePhoto');img.src=p.src.split('/').map(x=>encodeURIComponent(x)).join('/');img.alt=p.month;img.style.setProperty('--grade',p.grade);document.querySelector('#caption').textContent=`${p.month} · ${active+1} / ${flat.length}`}function open(i){active=i;lastFocus=document.activeElement;show();viewer.classList.add('open');document.querySelector('.close').focus();document.body.style.overflow='hidden'}function close(){viewer.classList.remove('open');document.body.style.overflow='';lastFocus?.focus()}function move(d){active=(active+d+flat.length)%flat.length;show()}document.querySelector('.close').onclick=close;document.querySelector('.prev').onclick=()=>move(-1);document.querySelector('.next').onclick=()=>move(1);viewer.onclick=e=>{if(e.target===viewer)close()};document.onkeydown=e=>{if(!viewer.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);if(e.key==='Tab'){const bs=[...viewer.querySelectorAll('button')];let i=bs.indexOf(document.activeElement);e.preventDefault();bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus()}};document.querySelector('#zoom').onclick=e=>{document.body.classList.toggle('large');e.target.textContent=document.body.classList.contains('large')?'Уместить':'Крупнее'};document.querySelector('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+</script>
+<script>
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+const motionButton=document.querySelector('#motion');
+let motionEnabled=!motionPreference.matches;
+document.querySelectorAll('.month').forEach((card,n)=>{
+  card.style.setProperty('--arrival',`${n*.055}s`);
+});
+document.querySelectorAll('.photos img').forEach((img,n)=>{
+  // Screenshots, memorial candles and illustrations stay still for legibility.
+  const source=flat[n].src;
+  if(/5274207066715267359|5274207066715267360|5274207066715267400|Capricorn|Happy Birthday/.test(source))return;
+  img.classList.add('living');
+  img.style.setProperty('--duration',`${7+(n%5)*.8}s`);
+  img.style.setProperty('--phase',`${-1-(n%7)*.7}s`);
+  img.style.setProperty('--pan-start',n%2?'1.2%':'-1.2%');
+  img.style.setProperty('--pan-end',n%2?'-1.2%':'1.2%');
+});
+function syncMotion(){
+  document.body.classList.toggle('motion-paused',!motionEnabled);
+  document.body.classList.toggle('motion-override',motionEnabled&&motionPreference.matches);
+  motionButton.setAttribute('aria-pressed',String(motionEnabled));
+  motionButton.textContent=motionEnabled?'Пауза анимации':'Включить анимацию';
+  motionButton.disabled=false;
+  if(!motionEnabled)document.querySelector('#largePhoto').getAnimations().forEach(a=>a.cancel());
+}
+motionButton.onclick=()=>{motionEnabled=!motionEnabled;syncMotion()};
+motionPreference.addEventListener('change',()=>{motionEnabled=!motionPreference.matches;syncMotion()});
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('motion-suspended',document.hidden));
+const animatedPhoto=document.querySelector('#largePhoto');
+animatedPhoto.addEventListener('load',()=>{
+  animatedPhoto.getAnimations().forEach(a=>a.cancel());
+  if(motionEnabled&&viewer.classList.contains('open')){
+    animatedPhoto.animate([{opacity:0,transform:'translateY(10px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:650,easing:'cubic-bezier(.2,.65,.3,1)'});
+  }
+});
+document.querySelector('.close').addEventListener('click',()=>animatedPhoto.getAnimations().forEach(a=>a.cancel()));
+syncMotion();
+</script>
+</html>
+
+
